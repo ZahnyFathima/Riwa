@@ -235,7 +235,7 @@ td.actions { white-space: nowrap; } td.actions button { margin: 2px; padding: .3
 .night-logo { z-index: 1; pointer-events: none; }
 .sky-mark { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
             pointer-events: none; }
-.sky-logo { width: min(56vw, 640px, 90vh); height: auto; overflow: visible; }
+.sky-logo { width: min(86vw, 1080px, 150vh); height: auto; overflow: visible; }
 
 
 /* ---------- v21: solid black card, dramatic Marhaba, desert flower, Trust-style motion ---------- */

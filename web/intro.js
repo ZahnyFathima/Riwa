@@ -17,9 +17,9 @@
   const ZOOM = [0.1, 2.1], TILT = [1.5, 3.5], LOGO = 3.0, DIVE = 8.4, DIVE_LEN = 2.3, END = DIVE + DIVE_LEN;
   const ZOOM_TO = 1.35, FOCUS_Y = 0.36, DIVE_TO = 70;
   const BURSTS = [
-    { at: 7.2, x: 0.18, y: 0.42, size: 1.0, c: ["255,214,140", "255,186,96", "255,240,214"] },
-    { at: 7.6, x: 0.82, y: 0.38, size: 0.9, c: ["255,120,130", "255,196,196", "255,236,236"] },
-    { at: 8.0, x: 0.5, y: 0.22, size: 0.7, c: ["255,246,224", "255,220,150", "190,210,255"] },
+    { at: 7.05, x: 0.5, y: 0.4, size: 1.85, c: ["255,214,140", "255,186,96", "255,240,214"] },
+    { at: 7.55, x: 0.3, y: 0.47, size: 1.4, c: ["255,120,130", "255,196,196", "255,236,236"] },
+    { at: 7.95, x: 0.7, y: 0.45, size: 1.4, c: ["255,246,224", "255,220,150", "190,210,255"] },
   ];
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -318,6 +318,7 @@
                     life: rnd(1.7, 2.4), max: 2.4, c: pick(b.c), w: rnd(1.4, 2.2) * Math.max(s, 0.7), tw: rnd(0, 6.3) });
     }
     b.flash = true;
+    if (music && music.started) music.boom(b.size, b.x);
   }
   function drawFireworks(t, dt) {
     camSet(ctx, 1, 0, 0, 1, 0, 0);
@@ -391,6 +392,8 @@
       wet.buffer = ir;
     }
     const bus = ac.createGain(); bus.connect(dry); bus.connect(wet);
+    const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const pluckCache = {};
     function pluck(freq) {                                   // a plucked string, slightly dark and woody like an oud
       if (pluckCache[freq]) return pluckCache[freq];
@@ -444,6 +447,26 @@
           t += b * beat;
         }
         for (let i = 0; i < 18; i++) drum(t0 + 0.4 + i * beat, i % 4 === 0 || i % 4 === 3);
+      },
+      boom(size, x) {                                        // a firework far off: a soft low thud, then a fizzle of crackles
+        const t0 = ac.currentTime + 0.02, pan = ac.createStereoPanner ? ac.createStereoPanner() : null, g = ac.createGain();
+        g.gain.value = 0.9; if (pan) { pan.pan.value = (x - 0.5) * 1.1; g.connect(pan); pan.connect(bus); } else g.connect(bus);
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(32, t0 + 0.6);
+        og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.5 * Math.min(size, 1.6), t0 + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+        o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + 1);
+        const thud = ac.createBufferSource(), tl = ac.createBiquadFilter(), tg = ac.createGain();
+        thud.buffer = noise; tl.type = "lowpass"; tl.frequency.value = 380; tg.gain.setValueAtTime(0.35, t0); tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+        thud.connect(tl); tl.connect(tg); tg.connect(g); thud.start(t0, Math.random(), 0.6);
+        const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2400; hp.connect(g);
+        const n = Math.round(26 + 22 * size);
+        for (let i = 0; i < n; i++) {                        // the crackle: tiny clicks scattered over the next second and a half
+          const at = t0 + 0.35 + Math.pow(Math.random(), 1.4) * 1.5, src = ac.createBufferSource(), cg = ac.createGain();
+          src.buffer = noise; cg.gain.setValueAtTime(0.0001, at); cg.gain.exponentialRampToValueAtTime(0.06 + Math.random() * 0.08, at + 0.002);
+          cg.gain.exponentialRampToValueAtTime(0.0001, at + 0.012 + Math.random() * 0.02);
+          src.connect(cg); cg.connect(hp); src.start(at, Math.random() * 1.5, 0.05);
+        }
       },
       fade(sec) { const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + sec); },
       stop() { try { ac.close(); } catch (e) { /* already closed */ } },
