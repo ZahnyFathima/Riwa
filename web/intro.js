@@ -71,7 +71,8 @@
       }
     }
     g.drawImage(photo, ox, 0, iw, PH);
-    return g.getImageData(0, 0, PW, PH);
+    try { return g.getImageData(0, 0, PW, PH); }
+    catch (e) { return c; }                                  // opened as a local file: the browser hides the pixels
   }
 
   function kuwahara(img, r) {
@@ -122,15 +123,15 @@
   }
 
   function buildPlate() {
-    const painted = kuwahara(composePlate(), 4);
+    const base = composePlate(), painted = base instanceof ImageData ? kuwahara(base, 4) : null;
     frames = [0].map(() => {
       const c = document.createElement("canvas");
       c.width = PW; c.height = PH;
       const g = c.getContext("2d");
       const tmp = document.createElement("canvas");
       tmp.width = PW; tmp.height = PH;
-      tmp.getContext("2d").putImageData(smudge(painted), 0, 0);
-      g.filter = "blur(0.7px)";                                           // soften the filter's square edges
+      if (painted) tmp.getContext("2d").putImageData(smudge(painted), 0, 0); else tmp.getContext("2d").drawImage(base, 0, 0);
+      g.filter = painted ? "blur(0.7px)" : "blur(1.4px) saturate(1.1)";                                           // soften the filter's square edges
       g.drawImage(tmp, 0, 0); g.filter = "none";
       g.globalCompositeOperation = "destination-out";                    // let the photo's black sky melt into ours
       const fade = g.createLinearGradient(0, 0, 0, PH * 0.2);
@@ -459,13 +460,15 @@
     c.width = 16; c.height = 2;
     const g = c.getContext("2d");
     g.drawImage(photo, 0, 0, photo.naturalWidth, photo.naturalHeight * 0.05, 0, 0, 16, 2);
-    const d = g.getImageData(0, 0, 16, 2).data;
-    let r = 0, gg = 0, b = 0;
-    for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
-    sky = [r, gg, b].map((v) => Math.round(v / 32)).join(",");
+    try {
+      const d = g.getImageData(0, 0, 16, 2).data;
+      let r = 0, gg = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+      sky = [r, gg, b].map((v) => Math.round(v / 32)).join(",");
+    } catch (e) { sky = "6,8,16"; }
     const ready = Promise.resolve();
     ready.then(() => { build(); if (!FREEZE) startMusic(); requestAnimationFrame(frame); });
   };
   photo.onerror = finish;
-  photo.src = "/img/liwa-night.jpg";
+  photo.src = "img/liwa-night.jpg";
 })();
