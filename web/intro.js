@@ -280,8 +280,8 @@
       const steps = Math.max(2, Math.ceil(p * 24));
       c.beginPath(); c.moveTo(e.A.x, e.A.y);
       for (let i = 1; i <= steps; i++) { const [x, y] = curvePoint(e, (i / steps) * p); c.lineTo(x, y); }
-      c.strokeStyle = "rgba(200,212,236,.13)"; c.lineWidth = 4.2 * px; c.stroke();
-      c.strokeStyle = "rgba(240,234,222,.62)"; c.lineWidth = 1.05 * px; c.stroke();
+      c.strokeStyle = "rgba(200,212,236,.14)"; c.lineWidth = 4.8 * px; c.stroke();
+      c.strokeStyle = "rgba(240,234,222,.64)"; c.lineWidth = 1.3 * px; c.stroke();
       if (p < 1) tips.push([...curvePoint(e, p), Math.sin(Math.PI * p)]);
     }
     // 2. the stars: faint at first, brightening as a line reaches them, then breathing gently
@@ -438,7 +438,7 @@
       ac,
       play() {
         const t0 = ac.currentTime + 0.05;
-        out.gain.cancelScheduledValues(t0); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(0.22, t0 + 2);
+        out.gain.cancelScheduledValues(t0); out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(0.38, t0 + 1.5);
         let t = t0 + 0.4;
         drone(t0, 14);
         for (const [n, b] of phrase) {
@@ -468,19 +468,42 @@
           src.connect(cg); cg.connect(hp); src.start(at, Math.random() * 1.5, 0.05);
         }
       },
+      mute(on) { const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(on ? 0 : 0.38, t + 0.4); },
       fade(sec) { const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + sec); },
       stop() { try { ac.close(); } catch (e) { /* already closed */ } },
     };
   }
+  // Browsers block sound until the visitor interacts with the page, so the intro shows a small sound button.
+  // Pressing it (or clicking, tapping or pressing a key anywhere during the intro) starts the music; pressing it
+  // again mutes it. If the browser already allows sound here, the music simply starts on its own.
   function startMusic() {
     music = makeMusic();
     if (!music) return;
-    const go = () => { music.ac.resume().then(() => { if (!music.started) { music.started = true; music.play(); } }); };
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "sound-btn";
+    btn.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl">Sound</span>';
+    root.appendChild(btn);
+    requestAnimationFrame(() => btn.classList.add("show"));
+    const label = btn.querySelector(".lbl");
+    const sync = () => { const on = music.started && !music.muted; btn.classList.toggle("on", on); label.textContent = on ? "Sound on" : "Sound off"; };
+    const go = () => music.ac.resume().then(() => {
+      if (!music.started && !music.fading) { music.started = true; music.play(); }
+      sync();
+    });
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!music.started) { go(); return; }
+      music.muted = !music.muted; music.mute(music.muted); sync();
+    });
     if (music.ac.state === "running") { go(); return; }
     go();                                                    // works if the browser already allows sound here
-    const once = () => { removeEventListener("pointerdown", once); removeEventListener("keydown", once); removeEventListener("touchstart", once); go(); };
-    addEventListener("pointerdown", once); addEventListener("keydown", once); addEventListener("touchstart", once);
+    const once = (e) => {
+      if (e.target === btn || btn.contains(e.target)) return;
+      removeEventListener("pointerdown", once); removeEventListener("keydown", once); go();
+    };
+    addEventListener("pointerdown", once); addEventListener("keydown", once);
   }
+
 
   // ---------- clock ----------
   const QS = new URLSearchParams(location.search);   // testing only: ?introAt=4 starts mid-way, add &introFreeze to hold still
