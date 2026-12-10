@@ -1,8 +1,7 @@
 "use strict";
 
 // Intro: a painted take on a night photo of the Moreeb Dune festival. The camera pushes in and tilts up to the stars,
-// Liwa is written in a flowing script and breathes with a soft
-// glow, fireworks bloom, then the camera flies smoothly into the letters and the site fades in behind them.
+// faint stars join up into a constellation spelling Liwa, fireworks bloom, then the camera flies smoothly into the dot of the i and the site fades in behind them.
 (() => {
   const root = document.getElementById("night");
   const arrive = () => document.body.classList.add("arrived");
@@ -15,12 +14,12 @@
   const slot = root.querySelector(".sky-logo");
 
   // Timeline, in seconds.
-  const ZOOM = [0.1, 2.1], TILT = [1.5, 3.5], LOGO = 3.0, DIVE = 7.6, DIVE_LEN = 2.3, END = DIVE + DIVE_LEN;
+  const ZOOM = [0.1, 2.1], TILT = [1.5, 3.5], LOGO = 3.0, DIVE = 8.4, DIVE_LEN = 2.3, END = DIVE + DIVE_LEN;
   const ZOOM_TO = 1.35, FOCUS_Y = 0.36, DIVE_TO = 70;
   const BURSTS = [
-    { at: 5.6, x: 0.2, y: 0.46, size: 1.0, c: ["255,214,140", "255,186,96", "255,240,214"] },
-    { at: 6.05, x: 0.8, y: 0.42, size: 0.9, c: ["255,120,130", "255,196,196", "255,236,236"] },
-    { at: 6.55, x: 0.5, y: 0.5, size: 0.8, c: ["255,246,224", "255,220,150", "190,210,255"] },
+    { at: 7.2, x: 0.18, y: 0.42, size: 1.0, c: ["255,214,140", "255,186,96", "255,240,214"] },
+    { at: 7.6, x: 0.82, y: 0.38, size: 0.9, c: ["255,120,130", "255,196,196", "255,236,236"] },
+    { at: 8.0, x: 0.5, y: 0.22, size: 0.7, c: ["255,246,224", "255,220,150", "190,210,255"] },
   ];
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -196,70 +195,116 @@
     ctx.globalAlpha = 1;
   }
 
-  // ---------- Liwa, signed in a flowing script ----------
-  // The word is set in Mrs Saint Delafield and revealed by a pen that sweeps up and down along it from left to right,
-  // like a signature being written: fast at the start of a stroke, easing off at the end. The pen's trail is the mask,
-  // so only the ink that has been "written" shows. Then a warm glow settles in and breathes very slowly.
-  const FONT_PX = 400, FONT = `${FONT_PX}px "Mrs Saint Delafield", "Brush Script MT", cursive`, WORD = "Liwa";
+  // ---------- Liwa as a constellation ----------
+  // As the camera settles on the sky, a handful of faint stars are already there among the painted ones. Fine lines of
+  // starlight then thread between them, one after another, spelling Liwa (L, i, w, a). Each star brightens as a line
+  // reaches it, then the dot of the i and the top of the L give one slow, soft shimmer.
+  // Everything is drawn in "drawing space" (the .sky-logo box), so the camera's dive flies straight into it.
   const BOX = [40, 90, 760, 270];                         // matches the .sky-logo placeholder's viewBox
-  const INK = "#f6eee3", WRITE = 2.6;                     // seconds the pen takes to write the word
-  let lctx, mask, mctx, textC, tctx, map = { k: 1, x: 0, y: 0 }, diveX = 0, diveY = 0, LDPR = 1;
-  let textX = 0, baseY = 0, pen = null;
-  const writeEase = (u) => sine(c01(u));
-  mask = document.createElement("canvas"); textC = document.createElement("canvas");
+  const CX = 442, CY = 228, SC = 800;                     // where the constellation sits in that box, and its size
+  const N = {                                             // star positions, normalised
+    L_top: [-0.432, -0.182, 1.06], L_mid: [-0.436, -0.012, 0.86], L_bot: [-0.424, 0.162, 1.02], L_foot: [-0.304, 0.148, 0.94],
+    i_dot: [-0.208, -0.118, 1.16], i_top: [-0.214, -0.024, 0.9], i_bot: [-0.206, 0.158, 0.96],
+    w_1: [-0.122, -0.028, 0.94], w_2: [-0.074, 0.162, 1], w_3: [-0.006, 0.026, 0.88], w_4: [0.058, 0.168, 1.02], w_5: [0.114, -0.022, 0.95],
+    a_topL: [0.22, -0.026, 0.92], a_topR: [0.326, -0.014, 1], a_midL: [0.184, 0.066, 0.89], a_botL: [0.214, 0.162, 0.95],
+    a_botR: [0.32, 0.146, 0.98], a_tail: [0.382, 0.168, 0.88],
+  };
+  // Lines in writing order, [from, to, start, end] in seconds after LOGO. They overlap a little so it reads as one hand.
+  const E = [
+    ["L_top", "L_mid", 0.2, 0.75], ["L_mid", "L_bot", 0.6, 1.15], ["L_bot", "L_foot", 1.0, 1.5],
+    ["i_top", "i_bot", 1.4, 1.9],
+    ["w_1", "w_2", 1.8, 2.25], ["w_2", "w_3", 2.1, 2.5], ["w_3", "w_4", 2.38, 2.78], ["w_4", "w_5", 2.66, 3.08],
+    ["a_topR", "a_topL", 2.88, 3.24], ["a_topL", "a_midL", 3.06, 3.36], ["a_midL", "a_botL", 3.2, 3.5],
+    ["a_botL", "a_botR", 3.34, 3.62], ["a_topR", "a_botR", 2.98, 3.46], ["a_botR", "a_tail", 3.5, 3.8],
+  ];
+  const WINKS = { i_dot: [3.95, 2.0], L_top: [4.55, 1.8] };
+  const STARS = Object.entries(N).map(([id, [x, y, mag]], i) => ({
+    id, x: CX + x * SC, y: CY + y * SC, mag, lit: Infinity, phase: i * 1.49 + 0.3, speed: 0.85 + (i % 4) * 0.18 }));
+  const byId = Object.fromEntries(STARS.map((s) => [s.id, s]));
+  byId.i_dot.lit = 1.5;
+  const EDGES = E.map(([a, b, t0, t1], i) => {
+    byId[a].lit = Math.min(byId[a].lit, t0); byId[b].lit = Math.min(byId[b].lit, t1 - 0.06);
+    const A = byId[a], B = byId[b], len = Math.hypot(B.x - A.x, B.y - A.y), bow = (((i * 7919) % 13) / 13 - 0.5) * 0.05;
+    return { A, B, t0, t1, cx: (A.x + B.x) / 2 - ((B.y - A.y) / len) * len * bow, cy: (A.y + B.y) / 2 + ((B.x - A.x) / len) * len * bow };
+  });
+  const easeOut = (u) => 1 - Math.pow(1 - c01(u), 3);
 
+  // star and shimmer sprites, drawn once
+  const starSprite = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, "rgba(255,252,244,1)"); r.addColorStop(0.07, "rgba(255,246,226,.95)"); r.addColorStop(0.16, "rgba(246,232,206,.38)");
+    r.addColorStop(0.4, "rgba(200,206,226,.09)"); r.addColorStop(1, "rgba(160,180,220,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c;
+  })();
+  const flareSprite = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    for (const rot of [0, Math.PI / 2]) {
+      g.save(); g.translate(128, 128); g.rotate(rot + 0.08);
+      const l = g.createLinearGradient(-128, 0, 128, 0);
+      l.addColorStop(0, "rgba(255,246,226,0)"); l.addColorStop(0.44, "rgba(255,246,226,.35)"); l.addColorStop(0.5, "rgba(255,252,244,1)");
+      l.addColorStop(0.56, "rgba(255,246,226,.35)"); l.addColorStop(1, "rgba(255,246,226,0)");
+      g.fillStyle = l; g.fillRect(-128, -1.5, 256, 3); g.restore();
+    }
+    return c;
+  })();
+
+  let lctx, map = { k: 1, x: 0, y: 0 }, diveX = 0, diveY = 0, LDPR = 1;
   function layoutLogo() {
     const r = slot.getBoundingClientRect(), k = r.width / BOX[2];
     map = { k, x: r.left - BOX[0] * k, y: r.top - BOX[1] * k };
     LDPR = Math.min(devicePixelRatio || 1, 2);
-    for (const c of [logoCanvas, mask, textC]) { c.width = Math.round(W * LDPR); c.height = Math.round(H * LDPR); }
-    lctx = logoCanvas.getContext("2d"); mctx = mask.getContext("2d"); tctx = textC.getContext("2d");
-    // centre the word's ink in the box
-    lctx.font = FONT;
-    const m = lctx.measureText(WORD), left = m.actualBoundingBoxLeft, right = m.actualBoundingBoxRight;
-    const up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent;
-    textX = BOX[0] + (BOX[2] - (left + right)) / 2 + left;
-    baseY = BOX[1] + (BOX[3] - (up + down)) / 2 + up;
-    // the pen: a zigzag sweeping over the ink box from left to right, dense enough that its trail leaves no gaps
-    const x0 = textX - left - 30, x1 = textX + right + 30, y0 = baseY - up - 20, y1 = baseY + down + 20;
-    const step = 22, amp = (y1 - y0) / 2, mid = (y0 + y1) / 2, pts = [];
-    for (let x = x0, i = 0; x <= x1; x += 2, i++) {
-      const ph = ((x - x0) / step) * Math.PI;
-      pts.push(x, mid - amp * Math.cos(ph));
-    }
-    pen = { pts, n: pts.length / 2, width: step * 1.9 };
-    diveX = map.x + (BOX[0] + BOX[2] / 2) * k; diveY = map.y + (BOX[1] + BOX[3] / 2) * k;
+    logoCanvas.width = Math.round(W * LDPR); logoCanvas.height = Math.round(H * LDPR);
+    lctx = logoCanvas.getContext("2d");
+    diveX = map.x + byId.i_dot.x * k; diveY = map.y + byId.i_dot.y * k;   // the camera flies into the dot of the i
+  }
+
+  function curvePoint(e, u) {
+    const m = 1 - u;
+    return [m * m * e.A.x + 2 * m * u * e.cx + u * u * e.B.x, m * m * e.A.y + 2 * m * u * e.cy + u * u * e.B.y];
   }
 
   function drawLogo(t) {
-    const c = lctx, m = mctx, u = t - LOGO;
+    const c = lctx, u = t - LOGO, px = 1 / map.k;         // px: one screen pixel in drawing units (before the dive)
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
-    if (u < 0 || !pen) return;
-    const set = (ctx) => ctx.setTransform(LDPR * CS * map.k, 0, 0, LDPR * CS * map.k,
-                                          LDPR * (CS * map.x + OX * (1 - CS)), LDPR * (CS * map.y + OY * (1 - CS)));
-    const k = writeEase(u / WRITE);
-    // 1. the pen's trail
-    m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, mask.width, mask.height);
-    set(m);
-    if (k >= 1) { m.fillStyle = "#fff"; m.fillRect(BOX[0] - 200, BOX[1] - 200, BOX[2] + 400, BOX[3] + 400); }
-    else {
-      const end = Math.max(1, Math.floor(k * (pen.n - 1)));
-      m.strokeStyle = "#fff"; m.lineCap = m.lineJoin = "round"; m.lineWidth = pen.width;
-      m.beginPath();
-      for (let i = 0; i <= end; i++) i ? m.lineTo(pen.pts[i * 2], pen.pts[i * 2 + 1]) : m.moveTo(pen.pts[0], pen.pts[1]);
-      m.stroke();
+    const appear = sine(c01((u + 0.9) / 1.2));             // the faint stars are there before the lines begin
+    if (appear <= 0) return;
+    c.setTransform(LDPR * CS * map.k, 0, 0, LDPR * CS * map.k, LDPR * (CS * map.x + OX * (1 - CS)), LDPR * (CS * map.y + OY * (1 - CS)));
+    c.lineCap = "round"; c.lineJoin = "round";
+    // 1. the lines of starlight: a soft wide wash under a fine bright core, drawn out smoothly along a slight curve
+    const tips = [];
+    for (const e of EDGES) {
+      const p = sine(c01((u - e.t0) / (e.t1 - e.t0)));
+      if (p <= 0) continue;
+      const steps = Math.max(2, Math.ceil(p * 24));
+      c.beginPath(); c.moveTo(e.A.x, e.A.y);
+      for (let i = 1; i <= steps; i++) { const [x, y] = curvePoint(e, (i / steps) * p); c.lineTo(x, y); }
+      c.strokeStyle = "rgba(200,212,236,.13)"; c.lineWidth = 4.2 * px; c.stroke();
+      c.strokeStyle = "rgba(240,234,222,.62)"; c.lineWidth = 1.05 * px; c.stroke();
+      if (p < 1) tips.push([...curvePoint(e, p), Math.sin(Math.PI * p)]);
     }
-    // 2. the word, shown only where the pen has been
-    tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, textC.width, textC.height);
-    set(tctx); tctx.font = FONT; tctx.fillStyle = INK; tctx.fillText(WORD, textX, baseY);
-    m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-in"; m.drawImage(textC, 0, 0);
-    m.globalCompositeOperation = "source-over";
-    // 3. onto the screen with a soft warm glow that settles in, then breathes very slowly
-    const build = sine(c01((u - 1.2) / 2)), breathe = 0.5 + 0.5 * Math.sin(((u - 3) * 2 * Math.PI) / 4);
-    c.shadowColor = `rgba(255, 210, 160, ${(build * (0.5 + 0.2 * breathe) + 0.4 * c01((CS - 1) / 6)).toFixed(3)})`;
-    c.shadowBlur = 26 * LDPR * map.k * Math.min(CS, 4);
-    c.drawImage(mask, 0, 0);
-    c.shadowBlur = 0; c.shadowColor = "transparent";
+    // 2. the stars: faint at first, brightening as a line reaches them, then breathing gently
+    c.globalCompositeOperation = "lighter";
+    for (const s of STARS) {
+      const on = easeOut((u - s.lit + 0.18) / 0.6);
+      const breathe = 0.93 + 0.07 * Math.sin(t * s.speed + s.phase);
+      const r = (11 + 13 * on) * s.mag * px;
+      c.globalAlpha = Math.min(1, appear * (0.32 + 0.6 * on) * breathe);
+      c.drawImage(starSprite, s.x - r, s.y - r, r * 2, r * 2);
+      const w = WINKS[s.id];
+      if (w) {
+        const k = Math.pow(Math.sin(Math.PI * c01((u - w[0]) / w[1])), 2.6);
+        if (k > 0.01) {
+          const f = (30 + 70 * k) * px;
+          c.globalAlpha = 0.75 * k; c.drawImage(flareSprite, s.x - f, s.y - f, f * 2, f * 2);
+          const g = r * (1 + 1.2 * k); c.globalAlpha = 0.5 * k; c.drawImage(starSprite, s.x - g, s.y - g, g * 2, g * 2);
+        }
+      }
+    }
+    // 3. a small ember travelling at the tip of each line as it is drawn
+    for (const [x, y, a] of tips) { const r = 9 * px; c.globalAlpha = 0.7 * a; c.drawImage(starSprite, x - r, y - r, r * 2, r * 2); }
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
   }
 
   // ---------- fireworks: big, soft blooms ----------
@@ -443,7 +488,7 @@
     let r = 0, gg = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
     sky = [r, gg, b].map((v) => Math.round(v / 32)).join(",");
-    const ready = document.fonts ? Promise.race([document.fonts.load(`${FONT_PX}px "Mrs Saint Delafield"`), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+    const ready = Promise.resolve();
     ready.then(() => { build(); if (!FREEZE) startMusic(); requestAnimationFrame(frame); });
   };
   photo.onerror = finish;

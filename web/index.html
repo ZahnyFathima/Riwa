@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/style.css?v=24">
+  <link rel="stylesheet" href="/style.css?v=26">
   <link rel="preload" as="image" href="/img/hero-lanterns.jpg">
 </head>
 <body class="auth-page">
@@ -97,9 +97,50 @@
                                          { threshold: 0.15 });
       document.querySelectorAll(".pillar, .chapters-head").forEach((n) => io.observe(n));
     })();
+    // Pillars: the one under the pointer widens a little; clicking one opens it into a wide painted banner.
+    (() => {
+      const row = document.querySelector(".pillars"), items = [...row.querySelectorAll(".pillar")];
+      const narrow = matchMedia("(max-width: 1000px)");
+      let open = -1, hover = -1;
+      items.forEach((p) => {
+        const name = p.querySelector(".pillar-tag").lastChild.textContent.trim(), cap = p.querySelector(".pillar-cap");
+        const more = document.createElement("span");
+        more.className = "pillar-open";
+        more.innerHTML = `<span class="po-name"></span><span class="po-text"></span><span class="po-go">Join Rawi to take part <i>&rarr;</i></span>`;
+        more.querySelector(".po-name").textContent = name;
+        more.querySelector(".po-text").textContent = cap.firstChild.textContent.trim();
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "pillar-close"; x.setAttribute("aria-label", "Close"); x.innerHTML = "<span></span><span></span>";
+        p.querySelector(".pillar-art").append(more, x);
+      });
+      function layout() {
+        const cols = items.map((_, i) => {
+          if (narrow.matches) return open === i ? "86%" : "44%";
+          if (open >= 0) return open === i ? "6fr" : ".55fr";
+          return hover === i ? "1.45fr" : "1fr";
+        });
+        row.style.gridTemplateColumns = cols.join(" ");
+        row.classList.toggle("has-open", open >= 0);
+        items.forEach((p, i) => { p.classList.toggle("open", open === i); p.setAttribute("aria-expanded", open === i); });
+      }
+      items.forEach((p, i) => {
+        p.addEventListener("pointerenter", () => { hover = i; layout(); });
+        p.addEventListener("pointerleave", () => { hover = -1; layout(); });
+        p.addEventListener("click", (e) => {
+          if (e.target.closest(".pillar-close")) { e.preventDefault(); open = -1; layout(); return; }
+          if (open !== i) {
+            e.preventDefault(); open = i; layout();
+            if (narrow.matches) setTimeout(() => p.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }), 50);
+          }                                           // a click on the open pillar follows its link to the login
+        });
+      });
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && open >= 0) { open = -1; layout(); } });
+      narrow.addEventListener("change", layout);
+      layout();
+    })();
   </script>
-  <script src="/api.js?v=24"></script>
-  <script src="/index.js?v=24"></script>
-  <script src="/intro.js?v=24"></script>
+  <script src="/api.js?v=26"></script>
+  <script src="/index.js?v=26"></script>
+  <script src="/intro.js?v=26"></script>
 </body>
 </html>
