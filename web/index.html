@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rawi · LIWA 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css?v=24">
+  <link rel="preload" as="image" href="/img/hero-lanterns.jpg">
+</head>
+<body class="auth-page">
+  <div id="night" class="night" aria-hidden="true">
+    <canvas class="night-scene"></canvas>
+    <canvas class="night-logo"></canvas>
+    <div class="sky-mark">
+      <!-- an empty box that sizes and places the word; intro.js paints Liwa on the canvas over it -->
+      <svg class="sky-logo" viewBox="40 90 760 270"></svg>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="embers" aria-hidden="true"><i style="--x:8%; --d:19s; --s:1; --o:0s"></i><i style="--x:17%; --d:24s; --s:0.6; --o:6s"></i><i style="--x:26%; --d:21s; --s:0.8; --o:3s"></i><i style="--x:35%; --d:27s; --s:0.5; --o:11s"></i><i style="--x:44%; --d:22s; --s:1.1; --o:8s"></i><i style="--x:53%; --d:25s; --s:0.7; --o:2s"></i><i style="--x:61%; --d:20s; --s:0.9; --o:13s"></i><i style="--x:69%; --d:26s; --s:0.6; --o:5s"></i><i style="--x:77%; --d:23s; --s:1; --o:9s"></i><i style="--x:85%; --d:28s; --s:0.5; --o:1s"></i><i style="--x:92%; --d:21s; --s:0.8; --o:15s"></i><i style="--x:48%; --d:30s; --s:0.6; --o:17s"></i></div>
+    <header class="bar">
+      <button type="button" class="icon-btn" aria-label="Menu"><span></span><span></span><span></span></button>
+      <a class="brand" href="/">LIWA<sup>2026</sup></a>
+      <nav aria-label="Sections">
+        <a href="#chapters" class="active">Festival</a><a href="#chapters">Makers</a><a href="#chapters">Creators</a><a href="#chapters">Stories</a>
+      </nav>
+      <a class="pill-cta" href="#login">Log in</a>
+    </header>
+
+    <main class="hero">
+      <div class="hero-art" aria-hidden="true"><img src="/img/hero-lanterns.jpg" alt=""></div>
+      <div class="hero-type">
+        <svg class="flower" viewBox="-100 -100 200 200" aria-hidden="true">
+          <g class="petals"><path transform="rotate(0)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(72)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(144)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(216)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(288)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/></g>
+          <g class="petals inner"><path transform="rotate(36) scale(.55)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(108) scale(.55)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(180) scale(.55)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(252) scale(.55)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/><path transform="rotate(324) scale(.55)" d="M0 -8 C 26 -30, 30 -74, 0 -92 C -30 -74, -26 -30, 0 -8 Z"/></g>
+          <circle r="13" class="heart"/><circle r="2.4" cx="20.0" cy="0.0" class="seed"/><circle r="2.4" cx="15.3" cy="12.9" class="seed"/><circle r="2.4" cx="3.5" cy="19.7" class="seed"/><circle r="2.4" cx="-10.0" cy="17.3" class="seed"/><circle r="2.4" cx="-18.8" cy="6.8" class="seed"/><circle r="2.4" cx="-18.8" cy="-6.8" class="seed"/><circle r="2.4" cx="-10.0" cy="-17.3" class="seed"/><circle r="2.4" cx="3.5" cy="-19.7" class="seed"/><circle r="2.4" cx="15.3" cy="-12.9" class="seed"/>
+        </svg>
+        <h1 aria-label="Marhaba"><span class="line"><span class="w1">Marhaba</span></span></h1>
+        <p class="lede">Local businesses and young creators working together, from date farms to the lanterns over Moreeb Dune.
+          <a href="#chapters">Explore <span aria-hidden="true">›</span></a></p>
+      </div>
+      <aside class="auth-card glass" id="login">
+        <div id="flash" class="flash"></div>
+        <div id="auth"></div>
+      </aside>
+      <div class="rail" aria-hidden="true"><span>Moreeb Dune</span><i></i><span>2026</span></div>
+      <a class="scroll-cue" href="#chapters" aria-label="See the chapters"><span></span></a>
+    </main>
+
+    <section class="chapters" id="chapters">
+      <div class="chapters-head">
+        <p class="kicker">Chapters</p>
+        <h2>Six ways into <span>Al Dhafra</span></h2>
+      </div>
+      <div class="pillars">
+        <a class="pillar" href="#login" style="--i:0; --accent:#ff9b4a">
+          <span class="pillar-art"><img src="/img/ch-farms.jpg" alt="" loading="lazy" style="object-position:50% 70%"></span>
+          <span class="pillar-tag"><b>01</b>Farms</span>
+          <span class="pillar-cap">Date palms and desert gardens<em>Growers &amp; harvests</em></span>
+        </a>
+        <a class="pillar" href="#login" style="--i:1; --accent:#e0703c">
+          <span class="pillar-art"><img src="/img/ch-crafts.jpg" alt="" loading="lazy" style="object-position:50% 40%"></span>
+          <span class="pillar-tag"><b>02</b>Crafts</span>
+          <span class="pillar-cap">Clay, weaving and khoos<em>Makers &amp; workshops</em></span>
+        </a>
+        <a class="pillar" href="#login" style="--i:2; --accent:#e8262a">
+          <span class="pillar-art"><img src="/img/ch-stories.jpg" alt="" loading="lazy" style="object-position:45% 50%"></span>
+          <span class="pillar-tag"><b>03</b>Stories</span>
+          <span class="pillar-cap">Oud on the sand, told by the elders<em>Oral history</em></span>
+        </a>
+        <a class="pillar" href="#login" style="--i:3; --accent:#ff5a7a">
+          <span class="pillar-art"><img src="/img/ch-creators.jpg" alt="" loading="lazy" style="object-position:50% 40%"></span>
+          <span class="pillar-tag"><b>04</b>Creators</span>
+          <span class="pillar-cap">Young talent of Al Dhafra<em>Gigs &amp; volunteering</em></span>
+        </a>
+        <a class="pillar" href="#login" style="--i:4; --accent:#ffc14d">
+          <span class="pillar-art"><img src="/img/ch-festival.jpg" alt="" loading="lazy" style="object-position:50% 35%"></span>
+          <span class="pillar-tag"><b>05</b>Festival</span>
+          <span class="pillar-cap">Lanterns over Moreeb Dune<em>Events &amp; tickets</em></span>
+        </a>
+        <a class="pillar" href="#login" style="--i:5; --accent:#d9a066">
+          <span class="pillar-art"><img src="/img/ch-desert.jpg" alt="" loading="lazy" style="object-position:76% 62%"></span>
+          <span class="pillar-tag"><b>06</b>Desert</span>
+          <span class="pillar-cap">Falconry and camps on the dunes<em>Experiences</em></span>
+        </a>
+      </div>
+    </section>
+    <footer class="foot"><span>© Rawi</span><span>Liwa · Al Dhafra · UAE</span></footer>
+  </div>
+  <script>
+    // Pillars rise in as they scroll into view.
+    (() => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }),
+                                         { threshold: 0.15 });
+      document.querySelectorAll(".pillar, .chapters-head").forEach((n) => io.observe(n));
+    })();
+  </script>
+  <script src="/api.js?v=24"></script>
+  <script src="/index.js?v=24"></script>
+  <script src="/intro.js?v=24"></script>
+</body>
+</html>

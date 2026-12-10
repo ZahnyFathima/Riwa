@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rawi · Business</title>
+  <link rel="stylesheet" href="/style.css?v=12">
+</head>
+<body class="portal">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-mark">Rawi <span>Business</span></div>
+      <div id="nav"></div>
+    </aside>
+    <div class="content">
+      <header class="topbar"><h1>Business portal</h1><span id="who" class="muted"></span></header>
+      <div id="banner"></div>
+      <div id="flash" class="flash"></div>
+      <main id="main"></main>
+    </div>
+  </div>
+  <div id="qr-screen" class="hidden">
+    <h2 id="qr-label"></h2>
+    <img id="qr-img" alt="Stall QR code">
+    <p id="qr-timer" class="muted"></p>
+    <button id="qr-close" type="button">Close</button>
+  </div>
+  <script src="/api.js?v=12"></script>
+  <script src="/business.js?v=12"></script>
+</body>
+</html>
